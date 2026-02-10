@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Para mi San Valentín ❤️</title>
+    <style>
+        :root {
+            --bg: #fff0f3;
+            --card-bg: #fff9f9;
+            --accent: #e63946;
+            --text: #4a4a4a;
+            --branch: #3d2b1f;
+        }
+
+        body, html {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg);
+            font-family: -apple-system, system-ui, sans-serif;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        #inicio {
+            text-align: center;
+            z-index: 10;
+            animation: fadeIn 1s ease;
+        }
+
+        .sobre-animado {
+            font-size: 100px;
+            cursor: pointer;
+            transition: transform 0.3s;
+            filter: drop-shadow(0 10px 15px rgba(0,0,0,0.1));
+            animation: float 3s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .btn-abrir {
+            margin-top: 25px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 16px 45px;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(230, 57, 70, 0.3);
+        }
+
+        #carta {
+            display: none;
+            width: 85%;
+            max-width: 420px;
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 30px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.1);
+            text-align: center;
+            z-index: 10;
+            animation: cardOpen 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            max-height: 95vh;
+            overflow-y: auto;
+        }
+
+        @keyframes cardOpen {
+            from { opacity: 0; transform: scale(0.8) translateY(50px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        canvas {
+            display: block;
+            margin: 0 auto;
+            max-width: 100%;
+            height: auto;
+            border-radius: 20px;
+        }
+
+        .titulo {
+            color: var(--accent);
+            font-size: 1.6rem;
+            font-weight: 900;
+            margin: 15px 0 5px 0;
+        }
+
+        .mensaje {
+            color: var(--text);
+            font-size: 1rem;
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+
+        .pregunta {
+            font-size: 1.3rem;
+            color: var(--accent);
+            font-weight: bold;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .btn-si {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 15px 60px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #notificacion {
+            display: none;
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: white;
+            padding: 12px 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            align-items: center;
+            gap: 10px;
+            animation: slideIn 0.5s forwards;
+            z-index: 100;
+            border-left: 5px solid var(--accent);
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(120%); }
+            to { transform: translateX(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="particles" id="particles"></div>
+
+    <div id="inicio">
+        <div class="sobre-animado" onclick="abrirCarta()">💌</div>
+        <button class="btn-abrir" onclick="abrirCarta()">Abrir carta</button>
+    </div>
+
+    <div id="carta">
+        <canvas id="treeCanvas" width="400" height="420"></canvas>
+        <div class="titulo">¡Eres el amor de mi vida!</div>
+        <div class="mensaje">
+            Desde que te conocí, mi mundo se llenó de colores y alegría. Cada momento a tu lado es un regalo que atesoro con todo mi corazón.
+        </div>
+        <span class="pregunta">¿Quieres ser mi San Valentín?</span>
+        <button class="btn-si" onclick="mostrarNotificacion()">¡Sí, acepto!</button>
+    </div>
+
+    <div id="notificacion">
+        <span style="font-size: 20px;">❤️</span>
+        <span style="color: #444; font-weight: 600;">—Espero con ansias verte—</span>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('treeCanvas');
+        const ctx = canvas.getContext('2d');
+        let step = 0;
+
+        function createParticle() {
+            const p = document.createElement('div');
+            p.innerHTML = '❤️';
+            p.style.position = 'absolute';
+            p.style.left = Math.random() * 100 + 'vw';
+            p.style.top = '-20px';
+            p.style.fontSize = (Math.random() * 10 + 10) + 'px';
+            p.style.opacity = Math.random();
+            p.style.pointerEvents = 'none';
+            p.style.transition = `transform ${Math.random() * 5 + 5}s linear, opacity 5s`;
+            document.getElementById('particles').appendChild(p);
+            setTimeout(() => {
+                p.style.transform = `translateY(110vh) rotate(${Math.random() * 360}deg)`;
+            }, 100);
+            setTimeout(() => p.remove(), 8000);
+        }
+        setInterval(createParticle, 600);
+
+        function abrirCarta() {
+            document.getElementById('inicio').style.display = 'none';
+            document.getElementById('carta').style.display = 'block';
+            animarArbol();
+        }
+
+        function mostrarNotificacion() {
+            document.getElementById('notificacion').style.display = 'flex';
+            for(let i=0; i<40; i++) setTimeout(createParticle, i*80);
+        }
+
+        function drawHeart(x, y, size, color, angle = 0) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(angle);
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.bezierCurveTo(0, -size/2, -size, -size/2, -size, 0);
+            ctx.bezierCurveTo(-size, size/1.5, 0, size, 0, size * 1.5);
+            ctx.bezierCurveTo(0, size, size, size/1.5, size, 0);
+            ctx.bezierCurveTo(size, -size/2, 0, -size/2, 0, 0);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        // Generar 80 puntos distribuidos uniformemente en forma de corazón
+        const heartLeaves = [];
+        for(let i = 0; i < 80; i++) {
+            const t = Math.random() * Math.PI * 2;
+            // Ecuación paramétrica del corazón con un poco de "ruido" para evitar empalmes perfectos
+            const r = 9 + Math.random() * 1.5; 
+            const x = 16 * Math.pow(Math.sin(t), 3);
+            const y = -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t));
+            
+            heartLeaves.push({
+                x: 200 + x * r,
+                y: 170 + y * r,
+                s: Math.random() * 4 + 5, // Tamaño variado para naturalidad
+                c: i % 3 === 0 ? '#e63946' : (i % 3 === 1 ? '#ff8fa3' : '#ff4d6d'),
+                delay: 60 + (i * 1.5) // Brotan progresivamente
+            });
+        }
+
+        function animarArbol() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const sway = Math.sin(step * 0.05) * 2.5;
+            ctx.strokeStyle = '#3d2b1f';
+            ctx.lineCap = 'round';
+
+            // 1. Animación del Tronco
+            const troncoProg = Math.min(step / 50, 1);
+            ctx.lineWidth = 6;
+            ctx.beginPath();
+            ctx.moveTo(200, 400);
+            ctx.lineTo(200 + (sway * 0.2), 400 - (120 * troncoProg));
+            ctx.stroke();
+
+            // 2. Animación de Ramas Principales
+            if(step > 40) {
+                const ramaProg = Math.min((step - 40) / 40, 1);
+                ctx.lineWidth = 4;
+                // Rama Izquierda
+                ctx.beginPath();
+                ctx.moveTo(200, 280);
+                ctx.lineTo(200 - (90 * ramaProg) + sway, 280 - (70 * ramaProg));
+                ctx.stroke();
+                // Rama Derecha
+                ctx.beginPath();
+                ctx.moveTo(200, 280);
+                ctx.lineTo(200 + (90 * ramaProg) + sway, 280 - (70 * ramaProg));
+                ctx.stroke();
+            }
+
+            // 3. Ramas Secundarias (para dar soporte a los 80 corazones)
+            if(step > 60) {
+                const subRamaProg = Math.min((step - 60) / 30, 1);
+                ctx.lineWidth = 2;
+                // Sub-ramas superiores
+                ctx.beginPath();
+                ctx.moveTo(200, 280);
+                ctx.lineTo(200 + sway, 280 - (120 * subRamaProg));
+                ctx.stroke();
+                
+                ctx.beginPath();
+                ctx.moveTo(150 + sway, 240);
+                ctx.lineTo(130 + sway, 180 * subRamaProg);
+                ctx.stroke();
+            }
+
+            // 4. Animación de los 80 Corazones con palpitalción
+            const pulse = 1 + Math.sin(step * 0.1) * 0.06;
+            heartLeaves.forEach((h) => {
+                if(step > h.delay) {
+                    const grow = Math.min((step - h.delay) / 25, 1);
+                    // Los corazones de arriba se mueven más con el viento que los de abajo
+                    const hSway = sway * (1.2 - h.y/400);
+                    drawHeart(h.x + hSway, h.y, (h.s * grow) * pulse, h.c, sway * 0.03);
+                }
+            });
+
+            step++;
+            requestAnimationFrame(animarArbol);
+        }
+    </script>
+</body>
+</html>
